@@ -12,6 +12,7 @@ model Produto {
   descricao    String?
   preco        Decimal
   estoque      Int      @default(0)
+  volumeMl    Int?
   ativo        Boolean  @default(true)
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
@@ -25,4 +26,11 @@ model Usuario {
   tipo      String   @default("CLIENTE")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+model Contato {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String
+  mensagem  String
+  criadoEm  DateTime @default(now())
 }

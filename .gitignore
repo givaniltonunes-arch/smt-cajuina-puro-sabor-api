@@ -7,3 +7,7 @@ coverage/
 .DS_Store
 
 /src/generated/prisma
+
+.agents/
+.claude/
+.windsurf/

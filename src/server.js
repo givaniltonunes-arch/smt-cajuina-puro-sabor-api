@@ -11,6 +11,7 @@ prisma.$connect()
   .catch((erro) => console.error('Erro ao conectar ao banco de dados:', erro));
 
 const app = express();
+app.use(cors());
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());

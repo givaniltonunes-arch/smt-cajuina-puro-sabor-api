@@ -1,29 +1,30 @@
 const jwt = require("jsonwebtoken");
+
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader) {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
-      erro: "Acesso não autorizado. Token não informado."
+      erro: "Acesso não autorizado. Informe um token Bearer válido."
     });
   }
 
-  const token = authHeader.split(" ")[1];
+  const token = authHeader.slice(7);
+console.log("Token recebido pelo middleware:", JSON.stringify(token));
+  try {
+    console.log("JWT recebido:", token.length, "caracteres");
+console.log("JWT_SECRET disponível:", Boolean(process.env.JWT_SECRET));
 
-  if (!token) {
+req.user = jwt.verify(token, process.env.JWT_SECRET);
+console.log("JWT validado para:", req.user.email);
+return next();
+    } catch (error) {
+    console.error("Falha ao validar JWT:", error.name, error.message);
     return res.status(401).json({
-      erro: "Acesso não autorizado. Token inválido."
+      erro: "Token recusado.",
+      motivo: error.name
     });
   }
-try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-} catch (error) {
-    return res.status(401).json({
-        erro: "Acesso não autorizado. Token inválido ou expirado."
-    });
 }
-  
-  next();
-}
+
 module.exports = { authMiddleware };

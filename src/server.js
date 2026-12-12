@@ -6,21 +6,36 @@ const prisma = require("./config/prisma.js");
 const authRoutes = require("./routes/authRoutes.js");
 const produtoRoutes = require("./routes/produtoRoutes.js");
 const contatoRoutes = require("./routes/contatoRoutes.js");
+const pedidoRoutes = require("./routes/pedidoRoutes.js");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger.js");
-prisma.$connect()
-  .then(() => console.log('Banco de dados conectado com sucesso!'))
-  .catch((erro) => console.error('Erro ao conectar ao banco de dados:', erro));
+
 
 const app = express();
 app.use(cors());
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+// Evita respostas 304 por cache na consulta do catálogo
+app.use('/produtos', (req, res, next) => {
+  delete req.headers['if-none-match'];
+  delete req.headers['if-modified-since'];
+
+  res.setHeader(
+    'Cache-Control',
+    'no-store, no-cache, must-revalidate'
+  );
+
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
+  next();
+});
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/auth", authRoutes);
 app.use("/produtos", produtoRoutes);
 app.use("/contatos", contatoRoutes);
+app.use("/pedidos", pedidoRoutes);
 app.get('/', (req, res) => {
   res.json({
     mensagem: 'API SMT Cajuína Puro Sabor funcionando!'
@@ -157,6 +172,18 @@ app.use((req, res) => {
     mensagem: "Rota não encontrada.",
   });
 });
-app.listen(PORT, () => {
-  console.log(`API executando na porta ${PORT}`);
-});
+async function iniciarServidor() {
+  try {
+    await prisma.$connect();
+    console.log('Banco de dados conectado com sucesso!');
+
+    app.listen(PORT, () => {
+      console.log(`API executando na porta ${PORT}`);
+    });
+  } catch (erro) {
+    console.error('Erro ao iniciar a API:', erro);
+    process.exitCode = 1;
+  }
+}
+
+iniciarServidor();

@@ -16,6 +16,7 @@ model Produto {
   ativo        Boolean  @default(true)
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
+    itensPedido  ItemPedido[]
 }
 
 model Usuario {
@@ -26,6 +27,7 @@ model Usuario {
   tipo      String   @default("CLIENTE")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  pedidos   Pedido[]
 }
 model Contato {
   id        Int      @id @default(autoincrement())
@@ -33,4 +35,32 @@ model Contato {
   email     String
   mensagem  String
   criadoEm  DateTime @default(now())
+}
+
+model Pedido {
+  id               Int         @id @default(autoincrement())
+  usuarioId        Int
+  total            Decimal     @db.Decimal(10, 2)
+  formaPagamento   String
+  statusPedido     String      @default("AGUARDANDO_PAGAMENTO")
+  statusPagamento  String      @default("PENDENTE")
+  criadoEm         DateTime    @default(now())
+  atualizadoEm     DateTime    @updatedAt
+
+  usuario          Usuario     @relation(fields: [usuarioId], references: [id])
+  itens            ItemPedido[]
+}
+
+model ItemPedido {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int
+  produtoId      Int
+  nomeProduto    String
+  precoUnitario  Decimal  @db.Decimal(10, 2)
+  quantidade     Int
+  subtotal       Decimal  @db.Decimal(10, 2)
+  criadoEm       DateTime @default(now())
+
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto        Produto  @relation(fields: [produtoId], references: [id])
 }

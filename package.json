@@ -4,10 +4,10 @@
   "description": "Back-end/API do projeto SMT Cajuína Puro Sabor, desenvolvido durante a Sprint 3 do Projeto Integrador.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
-  },
+  "test": "echo \"Error: no test specified\" && exit 1",
+  "start": "prisma migrate deploy && node src/server.js",
+  "dev": "nodemon src/server.js"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/givaniltonunes-arch/smt-cajuina-puro-sabor-api.git"
